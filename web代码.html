@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servlet代码详解 - 期末复习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            background: #f5f5f5;
+        }
+
+        .nav-tab:hover {
+            background: #e0e0e0;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -3px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .code-block pre {
+            margin: 0;
+        }
+
+        .keyword { color: #ff79c6; font-weight: bold; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; font-style: italic; }
+        .annotation { color: #8be9fd; }
+        .method { color: #50fa7b; }
+        .variable { color: #bd93f9; }
+        .number { color: #bd93f9; }
+
+        .explanation {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .explanation h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .explanation ul {
+            margin-left: 20px;
+        }
+
+        .explanation li {
+            margin: 10px 0;
+            padding-left: 10px;
+        }
+
+        .highlight-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .highlight-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .key-point {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .key-point strong {
+            color: #155724;
+        }
+
+        .flow-diagram {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .flow-step {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .flow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #2196f3;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .memory-tip {
+            background: #e8f5e9;
+            border: 2px dashed #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .memory-tip h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .quiz-section {
+            background: #f3e5f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .quiz-section h4 {
+            color: #6a1b9a;
+            margin-bottom: 15px;
+        }
+
+        .quiz-question {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #9c27b0;
+        }
+
+        .answer-btn {
+            background: #9c27b0;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background: #7b1fa2;
+            transform: translateY(-2px);
+        }
+
+        .answer {
+            display: none;
+            background: #e1bee7;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            color: #4a148c;
+        }
+
+        .line-number {
+            color: #6272a4;
+            display: inline-block;
+            width: 30px;
+            text-align: right;
+            margin-right: 15px;
+            user-select: none;
+        }
+
+        footer {
+            background: #2d2d2d;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .nav-tabs, .answer-btn {
+                display: none;
+            }
+            .tab-content {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Servlet代码详解</h1>
+            <p>期末考试重点代码 - 文件下载 & 用户登录</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab(0)">📥 文件下载代码</button>
+            <button class="nav-tab" onclick="showTab(1)">🔐 登录验证代码</button>
+            <button class="nav-tab" onclick="showTab(2)">🔄 对比总结</button>
+        </div>
+
+        <div class="content">
+            <!-- Tab 1: 文件下载代码 -->
+            <div class="tab-content active">
+                <h2 style="color: #667eea; margin-bottom: 20px;">📥 ServletDownload - 文件下载功能</h2>
+
+                <div class="code-section">
+                    <div class="section-title">完整代码</div>
+                    <div class="code-block">
+<pre><span class="line-number">1</span><span class="keyword">package</span> com.example.demo02;
+<span class="line-number">2</span>
+<span class="line-number">3</span><span class="keyword">import</span> javax.servlet.*;
+<span class="line-number">4</span><span class="keyword">import</span> javax.servlet.http.*;
+<span class="line-number">5</span><span class="keyword">import</span> javax.servlet.annotation.*;
+<span class="line-number">6</span><span class="keyword">import</span> java.io.FileInputStream;
+<span class="line-number">7</span><span class="keyword">import</span> java.io.IOException;
+<span class="line-number">8</span>
+<span class="line-number">9</span><span class="annotation">@WebServlet</span>(name = <span class="string">"ServletDownload"</span>, value = <span class="string">"/ServletDownload"</span>)
+<span class="line-number">10</span><span class="keyword">public class</span> <span class="variable">ServletDownload</span> <span class="keyword">extends</span> HttpServlet {
+<span class="line-number">11</span>    <span class="annotation">@Override</span>
+<span class="line-number">12</span>    <span class="keyword">protected void</span> <span class="method">doGet</span>(HttpServletRequest request, HttpServletResponse response) 
+<span class="line-number">13</span>            <span class="keyword">throws</span> ServletException, IOException {
+<span class="line-number">14</span>        <span class="comment">// 1. 获取请求参数：文件名</span>
+<span class="line-number">15</span>        String filename = request.<span class="method">getParameter</span>(<span class="string">"filename"</span>);
+<span class="line-number">16</span>        
+<span class="line-number">17</span>        <span class="comment">// 2. 设置响应头：告诉浏览器以附件形式下载</span>
+<span class="line-number">18</span>        response.<span class="method">setHeader</span>(<span class="string">"Content-disposition"</span>,<span class="string">"attachment;filename="</span>+filename);
+<span class="line-number">19</span>        
+<span class="line-number">20</span>        <span class="comment">// 3. 获取文件的MIME类型</span>
+<span class="line-number">21</span>        String filetype = request.<span class="method">getServletContext</span>().<span class="method">getMimeType</span>(filename);
+<span class="line-number">22</span>        response.<span class="method">setContentType</span>(filetype);
+<span class="line-number">23</span>        
+<span class="line-number">24</span>        <span class="comment">// 4. 获取文件的真实路径</span>
+<span class="line-number">25</span>        String realPath = request.<span class="method">getServletContext</span>().<span class="method">getRealPath</span>(<span class="string">"/res/"</span> + filename);
+<span class="line-number">26</span>        System.out.<span class="method">println</span>(realPath);
+<span class="line-number">27</span>        
+<span class="line-number">28</span>        <span class="comment">// 5. 创建文件输入流</span>
+<span class="line-number">29</span>        FileInputStream fis = <span class="keyword">new</span> <span class="method">FileInputStream</span>(realPath);
+<span class="line-number">30</span>        
+<span class="line-number">31</span>        <span class="comment">// 6. 获取响应输出流</span>
+<span class="line-number">32</span>        ServletOutputStream outputStream = response.<span class="method">getOutputStream</span>();
+<span class="line-number">33</span>        
+<span class="line-number">34</span>        <span class="comment">// 7. 读取文件并写入输出流</span>
+<span class="line-number">35</span>        <span class="keyword">byte</span>[] buf = <span class="keyword">new byte</span>[<span class="number">1024</span>];
+<span class="line-number">36</span>        <span class="keyword">int</span> len = <span class="number">0</span>;
+<span class="line-number">37</span>        <span class="keyword">while</span> ( (len = fis.<span class="method">read</span>(buf)) != -<span class="number">1</span>) {
+<span class="line-number">38</span>            outputStream.<span class="method">write</span>(buf,<span class="number">0</span>,len);
+<span class="line-number">39</span>        }
+<span class="line-number">40</span>        
+<span class="line-number">41</span>        <span class="comment">// 8. 关闭流</span>
+<span class="line-number">42</span>        fis.<span class="method">close</span>();
+<span class="line-number">43</span>        outputStream.<span class="method">close</span>();
+<span class="line-number">44</span>    }
+<span class="line-number">45</span>
+<span class="line-number">46</span>    <span class="annotation">@Override</span>
+<span class="line-number">47</span>    <span class="keyword">protected void</span> <span class="method">doPost</span>(HttpServletRequest request, HttpServletResponse response) 
+<span class="line-number">48</span>            <span class="keyword">throws</span> ServletException, IOException {
+<span class="line-number">49</span>        <span class="method">doGet</span>(request,response);
+<span class="line-number">50</span>    }
+<span class="line-number">51</span>}</pre>
+                    </div>
+                </div>
+
+                <div class="flow-diagram">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📊 执行流程图</h3>
+                    <div class="flow-step" data-step="1">
+                        <strong>获取文件名参数</strong><br>
+                        从URL参数中获取要下载的文件名（如：?filename=test.jpg）
+                    </div>
+                    <div class="flow-step" data-step="2">
+                        <strong>设置响应头</strong><br>
+                        Content-disposition: attachment 告诉浏览器以下载方式打开
+                    </div>
+                    <div class="flow-step" data-step="3">
+                        <strong>设置MIME类型</strong><br>
+                        根据文件类型设置正确的Content-Type（如：image/jpeg）
+                    </div>
+                    <div class="flow-step" data-step="4">
+                        <strong>获取文件真实路径</strong><br>
+                        使用ServletContext.getRealPath()获取服务器上的实际路径
+                    </div>
+                    <div class="flow-step" data-step="5">
+                        <strong>创建输入输出流</strong><br>
+                        FileInputStream读取文件，ServletOutputStream写入响应
+                    </div>
+                    <div class="flow-step" data-step="6">
+                        <strong>循环读写数据</strong><br>
+                        使用1024字节的缓冲区，边读边写，直到文件读取完毕
+                    </div>
+                    <div class="flow-step" data-step="7">
+                        <strong>关闭流资源</strong><br>
+                        关闭输入流和输出流，释放系统资源
+                    </div>
+                </div>
+
+                <div class="explanation">
+                    <h3>🔍 核心知识点详解</h3>
+                    <ul>
+                        <li><strong>@WebServlet注解：</strong>用于配置Servlet映射，等同于web.xml配置</li>
+                        <li><strong>request.getParameter()：</strong>获取请求参数（第四讲知识点）</li>
+                        <li><strong>response.setHeader()：</strong>设置响应头（第一讲知识点）</li>
+                        <li><strong>Content-disposition响应头：</strong>
+                            <ul>
+                                <li>in-line：默认值，在当前页面打开</li>
+                                <li>attachment：以附件形式打开，触发下载</li>
+                            </ul>
+                        </li>
+                        <li><strong>ServletContext.getMimeType()：</strong>获取文件的MIME类型（第四讲知识点）</li>
+                        <li><strong>ServletContext.getRealPath()：</strong>获取文件真实路径（第四讲知识点）</li>
+                        <li><strong>ServletOutputStream：</strong>字节输出流，用于输出二进制数据</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>⚠️ 考试重点</h4>
+                    <ul>
+                        <li><strong>响应头设置：</strong>Content-disposition: attachment;filename=xxx</li>
+                        <li><strong>MIME类型：</strong>通过ServletContext获取</li>
+                        <li><strong>文件路径：</strong>使用getRealPath()获取真实路径</li>
+                        <li><strong>流操作：</strong>FileInputStream读取，ServletOutputStream输出</li>
+                        <li><strong>缓冲读写：</strong>使用byte数组作为缓冲区，提高效率</li>
+                        <li><strong>资源释放：</strong>必须关闭流</li>
+                    </ul>
+                </div>
+
+                <div class="key-point">
+                    <strong>💡 记忆口诀：</strong><br>
+                    参头类路流，读写要关流<br>
+                    （参数→响应头→MIME类型→真实路径→创建流→读写数据→关闭流）
+                </div>
+
+                <div class="memory-tip">
+                    <h4>🎯 记忆技巧</h4>
+                    <ol>
+                        <li><strong>三个Context方法：</strong>
+                            <ul>
+                                <li>getMimeType() - 获取MIME类型</li>
+                                <li>getRealPath() - 获取真实路径</li>
+                                <li>这两个都是ServletContext的方法</li>
+                            </ul>
+                        </li>
+                        <li><strong>两个流：</strong>
+                            <ul>
+                                <li>FileInputStream - 读文件（输入）</li>
+                                <li>ServletOutputStream - 写响应（输出）</li>
+                            </ul>
+                        </li>
+                        <li><strong>一个响应头：</strong>Content-disposition: attachment</li>
+                    </ol>
+                </div>
+
+                <div class="quiz-section">
+                    <h4>📝 自测题</h4>
+                    <div class="quiz-question">
+                        <strong>Q1：</strong>如何让浏览器以下载方式打开文件？<br>
+                        <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                        <div class="answer">
+                            设置响应头：response.setHeader("Content-disposition", "attachment;filename=文件名");
+                        </div>
+                    </div>
+                    <div class="quiz-question">
+                        <strong>Q2：</strong>如何获取文件的MIME类型？<br>
+                        <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                        <div class="answer">
+                            使用ServletContext的getMimeType()方法：<br>
+                            String mimeType = request.getServletContext().getMimeType(filename);
+                        </div>
+                    </div>
+                    <div class="quiz-question">
+                        <strong>Q3：</strong>为什么要使用缓冲区（byte数组）读写文件？<br>
+                        <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                        <div class="answer">
+                            使用缓冲区可以减少IO操作次数，提高读写效率。一次读取1024字节比一次读取1字节效率高很多。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 登录验证代码 -->
+            <div class="tab-content">
+                <h2 style="color: #667eea; margin-bottom: 20px;">🔐 LoginServlet - 用户登录验证</h2>
+
+                <div class="code-section">
+                    <div class="section-title">完整代码</div>
+                    <div class="code-block">
+<pre><span class="line-number">1</span><span class="keyword">package</span> com.example.LoginDemo.servlet;
+<span class="line-number">2</span>
+<span class="line-number">3</span><span class="keyword">import</span> com.example.LoginDemo.dao.UserDao;
+<span class="line-number">4</span><span class="keyword">import</span> com.example.LoginDemo.entity.User;
+<span class="line-number">5</span>
+<span class="line-number">6</span><span class="keyword">import</span> javax.servlet.*;
+<span class="line-number">7</span><span class="keyword">import</span> javax.servlet.http.*;
+<span class="line-number">8</span><span class="keyword">import</span> javax.servlet.annotation.*;
+<span class="line-number">9</span><span class="keyword">import</span> java.io.IOException;
+<span class="line-number">10</span>
+<span class="line-number">11</span><span class="annotation">@WebServlet</span>(name = <span class="string">"LoginServlet"</span>, value = <span class="string">"/LoginServlet"</span>)
+<span class="line-number">12</span><span class="keyword">public class</span> <span class="variable">LoginServlet</span> <span class="keyword">extends</span> HttpServlet {
+<span class="line-number">13</span>    <span class="annotation">@Override</span>
+<span class="line-number">14</span>    <span class="keyword">protected void</span> <span class="method">doGet</span>(HttpServletRequest request, HttpServletResponse response) 
+<span class="line-number">15</span>            <span class="keyword">throws</span> ServletException, IOException {
+<span class="line-number">16</span>        <span class="comment">// 1. 设置响应编码，解决中文乱码</span>
+<span class="line-number">17</span>        response.<span class="method">setContentType</span>(<span class="string">"text/html;charset=utf8"</span>);
+<span class="line-number">18</span>        
+<span class="line-number">19</span>        <span class="comment">// 2. 获取请求参数：用户名和密码</span>
+<span class="line-number">20</span>        String username = request.<span class="method">getParameter</span>(<span class="string">"username"</span>);
+<span class="line-number">21</span>        String password = request.<span class="method">getParameter</span>(<span class="string">"password"</span>);
+<span class="line-number">22</span>        
+<span class="line-number">23</span>        <span class="comment">// 3. 参数校验：判断参数是否为空</span>
+<span class="line-number">24</span>        <span class="keyword">if</span> (username == <span class="keyword">null</span> || password == <span class="keyword">null</span>) {
+<span class="line-number">25</span>            <span class="keyword">return</span>;
+<span class="line-number">26</span>        }
+<span class="line-number">27</span>        
+<span class="line-number">28</span>        <span class="comment">// 4. 调用DAO层，查询数据库验证用户</span>
+<span class="line-number">29</span>        UserDao userDao = <span class="keyword">new</span> <span class="method">UserDao</span>();
+<span class="line-number">30</span>        User user = userDao.<span class="method">login</span>(username, password);
+<span class="line-number">31</span>        
+<span class="line-number">32</span>        <span class="comment">// 5. 判断登录结果</span>
+<span class="line-number">33</span>        <span class="keyword">if</span> (user == <span class="keyword">null</span>) {
+<span class="line-number">34</span>            <span class="comment">// 登录失败：重定向到登录页面</span>
+<span class="line-number">35</span>            response.<span class="method">sendRedirect</span>(<span class="string">"login.html"</span>);
+<span class="line-number">36</span>        } <span class="keyword">else</span> {
+<span class="line-number">37</span>            <span class="comment">// 登录成功：输出欢迎信息</span>
+<span class="line-number">38</span>            response.<span class="method">getWriter</span>().<span class="method">write</span>(<span class="string">"登陆成功"</span> + username);
+<span class="line-number">39</span>        }
+<span class="line-number">40</span>    }
+<span class="line-number">41</span>
+<span class="line-number">42</span>    <span class="annotation">@Override</span>
+<span class="line-number">43</span>    <span class="keyword">protected void</span> <span class="method">doPost</span>(HttpServletRequest request, HttpServletResponse response) 
+<span class="line-number">44</span>            <span class="keyword">throws</span> ServletException, IOException {
+<span class="line-number">45</span>        <span class="method">doGet</span>(request,response);
+<span class="line-number">46</span>    }
+<span class="line-number">47</span>}</pre>
+                    </div>
+                </div>
+
+                <div class="flow-diagram">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📊 执行流程图</h3>
+                    <div class="flow-step" data-step="1">
+                        <strong>设置响应编码</strong><br>
+                        setContentType("text/html;charset=utf8") 解决中文乱码问题
+                    </div>
+                    <div class="flow-step" data-step="2">
+                        <strong>获取表单参数</strong><br>
+                        从request中获取用户名和密码
+                    </div>
+                    <div class="flow-step" data-step="3">
+                        <strong>参数校验</strong><br>
+                        判断用户名和密码是否为空，为空则直接返回
+                    </div>
+                    <div class="flow-step" data-step="4">
+                        <strong>调用DAO层</strong><br>
+                        创建UserDao对象，调用login方法查询数据库
+                    </div>
+                    <div class="flow-step" data-step="5">
+                        <strong>判断查询结果</strong><br>
+                        如果user为null，说明用户名或密码错误
+                    </div>
+                    <div class="flow-step" data-step="6">
+                        <strong>登录失败处理</strong><br>
+                        使用重定向（sendRedirect）跳转回登录页面
+                    </div>
+                    <div class="flow-step" data-step="7">
+                        <strong>登录成功处理</strong><br>
+                        使用response.getWriter().write()输出欢迎信息
+                    </div>
+                    </div>
+            <div class="explanation">
+                <h3>🔍 核心知识点详解</h3>
+                <ul>
+                    <li><strong>response.setContentType()：</strong>设置响应内容类型和编码（第四讲知识点）</li>
+                    <li><strong>request.getParameter()：</strong>获取请求参数（第四讲知识点）</li>
+                    <li><strong>参数校验：</strong>防止空指针异常，提高程序健壮性</li>
+                    <li><strong>DAO模式：</strong>数据访问对象，封装数据库操作（第十讲MVC模式）</li>
+                    <li><strong>response.sendRedirect()：</strong>重定向（第四讲知识点）
+                        <ul>
+                            <li>地址栏会改变</li>
+                            <li>是两次请求</li>
+                            <li>可以访问其他站点资源</li>
+                        </ul>
+                    </li>
+                    <li><strong>response.getWriter()：</strong>获取字符输出流，输出文本数据</li>
+                    <li><strong>doPost调用doGet：</strong>统一处理GET和POST请求</li>
+                </ul>
+            </div>
+
+            <div class="highlight-box">
+                <h4>⚠️ 考试重点</h4>
+                <ul>
+                    <li><strong>中文乱码解决：</strong>response.setContentType("text/html;charset=utf8")</li>
+                    <li><strong>获取参数：</strong>request.getParameter("参数名")</li>
+                    <li><strong>重定向：</strong>response.sendRedirect("路径")</li>
+                    <li><strong>输出数据：</strong>response.getWriter().write("内容")</li>
+                    <li><strong>MVC分层：</strong>Servlet（Controller）→ DAO（Model）→ 数据库</li>
+                    <li><strong>登录逻辑：</strong>失败重定向，成功输出信息</li>
+                </ul>
+            </div>
+
+            <div class="key-point">
+                <strong>💡 记忆口诀：</strong><br>
+                编参校查判，败重成输出<br>
+                （编码→参数→校验→查询→判断→失败重定向→成功输出）
+            </div>
+
+            <div class="memory-tip">
+                <h4>🎯 记忆技巧</h4>
+                <ol>
+                    <li><strong>三个response方法：</strong>
+                        <ul>
+                            <li>setContentType() - 设置编码</li>
+                            <li>sendRedirect() - 重定向</li>
+                            <li>getWriter() - 获取输出流</li>
+                        </ul>
+                    </li>
+                    <li><strong>两个判断：</strong>
+                        <ul>
+                            <li>参数是否为空（防御性编程）</li>
+                            <li>用户是否存在（业务逻辑）</li>
+                        </ul>
+                    </li>
+                    <li><strong>一个模式：</strong>MVC三层架构
+                        <ul>
+                            <li>Servlet - Controller层</li>
+                            <li>UserDao - Model层（数据访问）</li>
+                            <li>login.html - View层</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="quiz-section">
+                <h4>📝 自测题</h4>
+                <div class="quiz-question">
+                    <strong>Q1：</strong>为什么要在开头设置response.setContentType()？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        为了解决中文乱码问题。设置响应内容类型为text/html，字符编码为utf-8，确保中文正确显示。
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q2：</strong>重定向和请求转发有什么区别？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        <strong>重定向（redirect）：</strong><br>
+                        - 地址栏会改变<br>
+                        - 是两次请求<br>
+                        - 可以访问其他站点<br>
+                        - 不能共享request数据<br><br>
+                        <strong>请求转发（forward）：</strong><br>
+                        - 地址栏不变<br>
+                        - 是一次请求<br>
+                        - 只能访问当前服务器资源<br>
+                        - 可以共享request数据
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q3：</strong>为什么登录失败用重定向，而不是请求转发？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        使用重定向的原因：<br>
+                        1. 地址栏会变回login.html，用户体验更好<br>
+                        2. 避免表单重复提交（刷新页面不会重新提交登录请求）<br>
+                        3. 符合PRG模式（Post-Redirect-Get）<br>
+                        4. 登录页面是静态HTML，不需要共享request数据
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q4：</strong>为什么doPost方法要调用doGet？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        为了统一处理GET和POST请求，避免代码重复。无论用户使用GET还是POST方式提交表单，都会执行相同的登录逻辑。
+                    </div>
+                </div>
+            </div>
+
+            <div class="explanation" style="background: #fff3e0; border-left-color: #ff9800;">
+                <h3 style="color: #e65100;">🔗 相关知识点链接</h3>
+                <ul>
+                    <li><strong>第四讲 - HttpServletRequest接口：</strong>获取请求参数的方法</li>
+                    <li><strong>第四讲 - HttpServletResponse接口：</strong>重定向和解决中文乱码</li>
+                    <li><strong>第五讲 - 数据库基础：</strong>SQL查询语句</li>
+                    <li><strong>第六讲 - JDBC：</strong>数据库连接和查询操作</li>
+                    <li><strong>第十讲 - MVC模式：</strong>三层架构设计</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab 3: 对比总结 -->
+        <div class="tab-content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">🔄 两个代码的对比与总结</h2>
+
+            <div class="code-section">
+                <div class="section-title">功能对比表</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>对比项</th>
+                            <th>ServletDownload（文件下载）</th>
+                            <th>LoginServlet（登录验证）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>主要功能</strong></td>
+                            <td>实现文件下载功能</td>
+                            <td>实现用户登录验证</td>
+                        </tr>
+                        <tr>
+                            <td><strong>请求参数</strong></td>
+                            <td>filename（文件名）</td>
+                            <td>username、password（用户名、密码）</td>
+                        </tr>
+                        <tr>
+                            <td><strong>响应头设置</strong></td>
+                            <td>Content-disposition: attachment<br>Content-Type: MIME类型</td>
+                            <td>Content-Type: text/html;charset=utf8</td>
+                        </tr>
+                        <tr>
+                            <td><strong>核心API</strong></td>
+                            <td>ServletContext.getMimeType()<br>ServletContext.getRealPath()<br>FileInputStream<br>ServletOutputStream</td>
+                            <td>request.getParameter()<br>response.sendRedirect()<br>response.getWriter()</td>
+                        </tr>
+                        <tr>
+                            <td><strong>输出方式</strong></td>
+                            <td>字节流输出（二进制文件）</td>
+                            <td>字符流输出（文本信息）</td>
+                        </tr>
+                        <tr>
+                            <td><strong>涉及技术</strong></td>
+                            <td>IO流、文件操作、MIME类型</td>
+                            <td>数据库查询、重定向、MVC模式</td>
+                        </tr>
+                        <tr>
+                            <td><strong>失败处理</strong></td>
+                            <td>抛出异常或返回错误信息</td>
+                            <td>重定向到登录页面</td>
+                        </tr>
+                        <tr>
+                            <td><strong>成功处理</strong></td>
+                            <td>浏览器弹出下载对话框</td>
+                            <td>输出欢迎信息</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="explanation">
+                <h3>🎯 共同点</h3>
+                <ul>
+                    <li>✅ 都继承HttpServlet类</li>
+                    <li>✅ 都使用@WebServlet注解配置映射</li>
+                    <li>✅ 都重写doGet和doPost方法</li>
+                    <li>✅ 都使用request.getParameter()获取参数</li>
+                    <li>✅ 都需要处理异常（throws ServletException, IOException）</li>
+                    <li>✅ doPost都调用doGet，统一处理逻辑</li>
+                </ul>
+            </div>
+
+            <div class="explanation" style="background: #fce4ec; border-left-color: #e91e63;">
+                <h3 style="color: #c2185b;">🔍 不同点</h3>
+                <ul>
+                    <li><strong>输出流类型：</strong>
+                        <ul>
+                            <li>下载：ServletOutputStream（字节流）- 处理二进制文件</li>
+                            <li>登录：PrintWriter（字符流）- 处理文本信息</li>
+                        </ul>
+                    </li>
+                    <li><strong>响应头设置：</strong>
+                        <ul>
+                            <li>下载：Content-disposition控制下载行为</li>
+                            <li>登录：Content-Type控制编码格式</li>
+                        </ul>
+                    </li>
+                    <li><strong>业务逻辑：</strong>
+                        <ul>
+                            <li>下载：文件IO操作</li>
+                            <li>登录：数据库查询验证</li>
+                        </ul>
+                    </li>
+                    <li><strong>跳转方式：</strong>
+                        <ul>
+                            <li>下载：无跳转，直接下载</li>
+                            <li>登录：使用重定向跳转</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="highlight-box">
+                <h4>📚 涉及的复习资料知识点汇总</h4>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>章节</th>
+                            <th>ServletDownload用到的知识点</th>
+                            <th>LoginServlet用到的知识点</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>第一讲<br>Web概述</strong></td>
+                            <td>HTTP响应头：Content-disposition<br>Content-Type</td>
+                            <td>HTTP请求参数获取<br>HTTP响应</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第四讲<br>Servlet</strong></td>
+                            <td>• Servlet生命周期<br>• HttpServletRequest接口<br>• HttpServletResponse接口<br>• ServletContext对象</td>
+                            <td>• Servlet生命周期<br>• HttpServletRequest接口<br>• HttpServletResponse接口<br>• 重定向</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第五讲<br>数据库基础</strong></td>
+                            <td>-</td>
+                            <td>SQL查询语句（DQL）</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第六讲<br>JDBC</strong></td>
+                            <td>-</td>
+                            <td>JDBC基本步骤<br>数据库连接和查询</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第十讲<br>Web开发模型</strong></td>
+                            <td>-</td>
+                            <td>MVC设计模式<br>JavaBean规范</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="memory-tip">
+                <h4>🧠 综合记忆法</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                        <h5 style="color: #1976d2; margin-bottom: 10px;">📥 文件下载记忆</h5>
+                        <strong>关键词：</strong>文件、流、MIME<br><br>
+                        <strong>核心流程：</strong><br>
+                        1️⃣ 获取文件名<br>
+                        2️⃣ 设置下载头<br>
+                        3️⃣ 获取MIME类型<br>
+                        4️⃣ 获取真实路径<br>
+                        5️⃣ 创建输入输出流<br>
+                        6️⃣ 循环读写<br>
+                        7️⃣ 关闭流<br><br>
+                        <strong>记忆点：</strong>attachment、getRealPath、1024缓冲
+                    </div>
+                    <div style="background: #f3e5f5; padding: 15px; border-radius: 8px;">
+                        <h5 style="color: #7b1fa2; margin-bottom: 10px;">🔐 登录验证记忆</h5>
+                        <strong>关键词：</strong>参数、验证、跳转<br><br>
+                        <strong>核心流程：</strong><br>
+                        1️⃣ 设置编码<br>
+                        2️⃣ 获取参数<br>
+                        3️⃣ 参数校验<br>
+                        4️⃣ 调用DAO<br>
+                        5️⃣ 判断结果<br>
+                        6️⃣ 失败重定向<br>
+                        7️⃣ 成功输出<br><br>
+                        <strong>记忆点：</strong>utf8、sendRedirect、getWriter
+                    </div>
+                </div>
+            </div>
+
+            <div class="key-point">
+                <strong>🎓 考试答题技巧</strong><br><br>
+                <strong>1. 代码默写技巧：</strong><br>
+                • 先写类声明和注解：@WebServlet、extends HttpServlet<br>
+                • 再写方法签名：doGet、doPost<br>
+                • 按流程写核心代码：获取参数→处理逻辑→输出结果<br>
+                • 最后补充异常处理和资源释放<br><br>
+                
+                <strong>2. 容易遗漏的点：</strong><br>
+                • ❌ 忘记关闭流（下载代码）<br>
+                • ❌ 忘记设置编码（登录代码）<br>
+                • ❌ 忘记参数校验（登录代码）<br>
+                • ❌ 忘记doPost调用doGet<br><br>
+                
+                <strong>3. 高分要点：</strong><br>
+                • ✅ 注释清晰，说明每步作用<br>
+                • ✅ 变量命名规范<br>
+                • ✅ 异常处理完整<br>
+                • ✅ 代码格式整齐
+            </div>
+
+            <div class="quiz-section">
+                <h4>🏆 综合练习题</h4>
+                <div class="quiz-question">
+                    <strong>Q1：</strong>如果要实现一个文件上传功能，需要用到哪些知识点？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        <strong>需要的知识点：</strong><br>
+                        1. 表单设置：enctype="multipart/form-data"<br>
+                        2. input类型：type="file"<br>
+                        3. 获取上传文件：request.getPart()或使用Commons FileUpload<br>
+                        4. 文件保存：FileOutputStream写入服务器<br>
+                        5. 路径处理：ServletContext.getRealPath()<br>
+                        6. 文件名处理：防止重名、获取扩展名<br><br>
+                        <strong>与下载的区别：</strong>上传是从客户端到服务器，下载是从服务器到客户端
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q2：</strong>如果登录成功后要跳转到欢迎页面，应该用重定向还是请求转发？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        <strong>推荐使用重定向：</strong><br>
+                        原因：<br>
+                        1. 符合PRG模式，避免刷新重复提交<br>
+                        2. 地址栏显示欢迎页面URL，用户体验好<br>
+                        3. 可以将用户信息存入Session，跨请求共享<br><br>
+                        <strong>如果需要传递数据：</strong><br>
+                        • 简单数据：URL参数传递<br>
+                        • 复杂数据：存入Session<br>
+                        • 一次性数据：使用请求转发
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q3：</strong>说出这两个代码中用到的所有ServletContext方法。<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        <strong>ServletDownload中：</strong><br>
+                        1. getMimeType(filename) - 获取文件MIME类型<br>
+                        2. getRealPath("/res/" + filename) - 获取文件真实路径<br><br>
+                        <strong>LoginServlet中：</strong><br>
+                        无直接使用ServletContext方法<br><br>
+                        <strong>ServletContext其他常用方法（扩展）：</strong><br>
+                        • setAttribute/getAttribute - 域对象操作<br>
+                        • getInitParameter - 获取全局配置参数<br>
+                        • getResourceAsStream - 获取资源流
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <strong>Q4：</strong>如果下载的文件名包含中文，会出现什么问题？如何解决？<br>
+                    <button class="answer-btn" onclick="toggleAnswer(this)">查看答案</button>
+                    <div class="answer">
+                        <strong>问题：</strong>中文文件名会出现乱码<br><br>
+                        <strong>解决方案：</strong><br>
+                        需要对文件名进行URL编码：<br>
+                        <code>
+                        String encodedFilename = URLEncoder.encode(filename, "UTF-8");<br>
+                        response.setHeader("Content-disposition", 
+                            "attachment;filename=" + encodedFilename);
+                        </code><br><br>
+                        <strong>更好的方案（兼容性）：</strong><br>
+                        根据浏览器类型使用不同编码方式（IE用URLEncoder，其他用new String(filename.getBytes("UTF-8"), "ISO-8859-1")）
+                    </div>
+                </div>
+            </div>
+
+            <div class="explanation" style="background: #e8f5e9; border-left-color: #4caf50;">
+                <h3 style="color: #2e7d32;">✅ 考前检查清单</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">ServletDownload检查项</th>
+                            <th style="width: 50%;">LoginServlet检查项</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                ☐ @WebServlet注解正确<br>
+                                ☐ 获取filename参数<br>
+                                ☐ 设置Content-disposition<br>
+                                ☐ 获取MIME类型<br>
+                                ☐ 获取真实路径<br>
+                                ☐ 创建FileInputStream<br>
+                                ☐ 获取ServletOutputStream<br>
+                                ☐ byte数组大小1024<br>
+                                ☐ while循环读写<br>
+                                ☐ 关闭两个流<br>
+                                ☐ doPost调用doGet
+                            </td>
+                            <td>
+                                ☐ @WebServlet注解正确<br>
+                                ☐ 设置ContentType和编码<br>
+                                ☐ 获取username参数<br>
+                                ☐ 获取password参数<br>
+                                ☐ 参数非空校验<br>
+                                ☐ 创建UserDao对象<br>
+                                ☐ 调用login方法<br>
+                                ☐ 判断user是否为null<br>
+                                ☐ 失败时sendRedirect<br>
+                                ☐ 成功时getWriter输出<br>
+                                ☐ doPost调用doGet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>💡 学习建议：先理解流程，再记忆代码，最后动手实践</p>
+        <p>📖 复习策略：每天默写一遍代码，理解每行代码的作用</p>
+        <p style="margin-top: 10px; opacity: 0.8;">祝你考试顺利！🎉</p>
+    </footer>
+</div>
+
+<script>
+    // 切换标签页
+    function showTab(index) {
+        const tabs = document.querySelectorAll('.nav-tab');
+        const contents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach((tab, i) => {
+            if (i === index) {
+                tab.classList.add('active');
+                contents[i].classList.add('active');
+            } else {
+                tab.classList.remove('active');
+                contents[i].classList.remove('active');
+            }
+        });
+    }
+
+    // 切换答案显示
+    function toggleAnswer(button) {
+        const answer = button.nextElementSibling;
+        if (answer.style.display === 'block') {
+            answer.style.display = 'none';
+            button.textContent = '查看答案';
+        } else {
+            answer.style.display = 'block';
+            button.textContent = '隐藏答案';
+        }
+    }
+
+    // 添加代码行高亮功能
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeBlocks = document.querySelectorAll('.code-block pre');
+        codeBlocks.forEach(block => {
+            block.addEventListener('click', function(e) {
+                if (e.target.classList.contains('line-number')) {
+                    const line = e.target.parentElement;
+                    line.style.background = line.style.background ? '' : 'rgba(255, 255, 0, 0.2)';
+                }
+            });
+        });
+
+        // 添加打印功能提示
+        console.log('%c💡 提示：按 Ctrl+P 可以打印此页面作为复习资料', 'color: #667eea; font-size: 14px; font-weight: bold;');
+    });
+
+    // 添加快捷键支持
+    document.addEventListener('keydown', function(e) {
+        // Alt + 1/2/3 切换标签页
+        if (e.altKey && e.key >= '1' && e.key <= '3') {
+            e.preventDefault();
+            showTab(parseInt(e.key) - 1);
+        }
+    });
+</script>
